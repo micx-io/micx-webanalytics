@@ -1,0 +1,21 @@
+name: PR build
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --pull -t micx-ci -f Dockerfile .
+      - name: Verify PHP 8.5
+        run: |
+          docker run --rm --entrypoint php micx-ci -v
+          docker run --rm --entrypoint php micx-ci -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 5 ? 0 : 1);'
